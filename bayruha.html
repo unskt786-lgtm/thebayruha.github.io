@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>BAYRUHA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Poppins:wght@500;600;700&display=swap">
+<style>
+/* Layout: one centred column (max 640px). Rounded gradient hero, three coloured category cards, quiz card with option buttons, results with a score ring. */
+:root {
+  --bg: #F3FAFA;
+  --surface: #FFFFFF;
+  --surface-2: #E7F4F4;
+  --ink: #1F1B3D;
+  --ink-soft: #55527A;
+  --line: #CFE3E6;
+  --turquoise: #087F7D;
+  --coral: #D92E4A;
+  --purple: #5B2A9E;
+  --emerald: #0E9A5B;
+  --yellow: #FFC93C;
+  --sky: #2B8FE0;
+  --ok-bg: #DDF5E8;
+  --bad-bg: #FDE3E7;
+  --font-ar: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", "Geeza Pro", serif;
+  --font-ml: "Noto Sans Malayalam", "Kartika", "Nirmala UI", system-ui, sans-serif;
+  --font-en: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cat: var(--turquoise);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131033; --surface: #1E1A47; --surface-2: #29245C; --ink: #F1EFFF; --ink-soft: #B5B1DD; --line: #3A3478;
+    --turquoise: #1FB5B0; --coral: #FF6F86; --purple: #9A6BF0; --emerald: #2ED58A; --sky: #5CB6FF;
+    --ok-bg: #123D33; --bad-bg: #4A1C35; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131033; --surface: #1E1A47; --surface-2: #29245C; --ink: #F1EFFF; --ink-soft: #B5B1DD; --line: #3A3478;
+  --turquoise: #1FB5B0; --coral: #FF6F86; --purple: #9A6BF0; --emerald: #2ED58A; --sky: #5CB6FF;
+  --ok-bg: #123D33; --bad-bg: #4A1C35; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-ml); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px 32px;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.ar { font-family: var(--font-ar); direction: rtl; unicode-bidi: isolate; line-height: 1.7; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+/* top bar */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: baseline; gap: 10px; background: none; border: 0; padding: 4px 0; }
+.brand b { font-family: var(--font-en); font-weight: 700; letter-spacing: .14em; font-size: 1.05rem; color: var(--purple); }
+.brand span { font-family: var(--font-ar); font-size: 1.35rem; color: var(--turquoise); direction: rtl; }
+.pill-btn {
+  border: 2px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: 6px 16px; font-weight: 600; font-size: .9rem; display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
+}
+.pill-btn:hover { border-color: var(--purple); }
+
+/* hero */
+.hero {
+  position: relative; overflow: hidden; border-radius: 28px; padding: 28px 22px 26px; color: #fff;
+  background: linear-gradient(140deg, var(--purple) 0%, #3C5FD0 55%, var(--turquoise) 100%);
+}
+.hero svg.pat { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .16; pointer-events: none; }
+.hero > *:not(svg) { position: relative; }
+.hero .name-ar { font-family: var(--font-ar); direction: rtl; font-size: clamp(3rem, 15vw, 4.6rem); line-height: 1.25; font-weight: 700; color: var(--yellow); margin: 0; }
+.hero .name-en { font-family: var(--font-en); font-weight: 700; letter-spacing: .32em; font-size: 1rem; margin: 0 0 14px; }
+.hero h1 { font-size: 1.35rem; line-height: 1.5; margin: 0 0 6px; font-weight: 700; text-wrap: balance; }
+.hero p { margin: 0 0 20px; opacity: .95; }
+.cta {
+  border: 0; border-radius: 999px; background: var(--yellow); color: #2A1B00; font-weight: 700; font-size: 1.05rem;
+  padding: 14px 28px; min-height: 52px; box-shadow: 0 6px 0 rgba(0,0,0,.2); transition: transform .12s, box-shadow .12s;
+}
+.cta:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chips span { background: rgba(255,255,255,.2); border-radius: 999px; padding: 3px 12px; font-size: .85rem; }
+
+h2.sec { margin: 4px 0 0; font-size: 1.15rem; display: flex; flex-direction: column; }
+h2.sec small { font-family: var(--font-en); font-weight: 500; color: var(--ink-soft); font-size: .8rem; }
+
+/* category cards */
+.cats { display: grid; gap: 14px; }
+.cat {
+  --cat: var(--turquoise);
+  text-align: start; border: 0; border-radius: 22px; background: var(--cat); color: #fff;
+  padding: 18px 18px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center;
+  box-shadow: 0 6px 0 rgba(0,0,0,.18); transition: transform .12s, box-shadow .12s; min-width: 0;
+}
+.cat:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.cat.vocab { --cat: var(--turquoise); }
+.cat.grammar { --cat: var(--purple); }
+.cat.mystery { --cat: var(--coral); }
+.cat .t { font-family: var(--font-en); font-weight: 600; font-size: 1.1rem; }
+.cat .m { font-size: .95rem; opacity: .95; grid-column: 1; }
+.cat .a { font-family: var(--font-ar); direction: rtl; font-size: 2rem; line-height: 1.3; grid-column: 2; grid-row: 1 / span 2; color: var(--yellow); }
+.cat .meta { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: .82rem; }
+.cat .meta span { background: rgba(255,255,255,.2); border-radius: 999px; padding: 1px 10px; }
+
+.tip { background: var(--surface); border: 2px dashed var(--line); border-radius: 18px; padding: 14px 16px; color: var(--ink-soft); font-size: .92rem; }
+.tip .ar { font-size: 1.4rem; color: var(--emerald); display: block; }
+
+/* quiz */
+.qhead { display: flex; flex-direction: column; gap: 10px; }
+.qtitle { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.qtitle b { font-family: var(--font-en); color: var(--cat); font-size: 1rem; }
+.progress { height: 12px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--cat); border-radius: 999px; transition: width .3s; }
+.score { display: flex; gap: 8px; flex-wrap: wrap; font-size: .9rem; }
+.score span { border-radius: 999px; padding: 2px 12px; font-weight: 600; }
+.score .s-no { background: var(--surface-2); }
+.score .s-ok { background: var(--ok-bg); color: var(--emerald); }
+.score .s-bad { background: var(--bad-bg); color: var(--coral); }
+
+.card { background: var(--surface); border: 2px solid var(--line); border-radius: 24px; padding: 20px 18px; display: flex; flex-direction: column; gap: 16px; }
+.prompt-ml { margin: 0; font-weight: 600; font-size: 1.05rem; text-wrap: balance; }
+.prompt-ar { margin: 0; text-align: center; font-size: clamp(2.6rem, 14vw, 3.8rem); line-height: 1.5; color: var(--cat); background: var(--surface-2); border-radius: 18px; padding: 8px 12px; overflow-wrap: anywhere; }
+.prompt-ar.sm { font-size: clamp(1.9rem, 9vw, 2.6rem); }
+.opts { display: grid; gap: 10px; }
+.opt {
+  text-align: start; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 12px 16px; min-height: 56px;
+  display: flex; align-items: center; gap: 12px; font-size: 1.05rem; transition: border-color .12s, background .12s; min-width: 0;
+}
+.opt .k { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); font-family: var(--font-en); font-weight: 600; font-size: .85rem; display: grid; place-items: center; }
+.opt .v { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.opt.ar-opt .v { font-family: var(--font-ar); direction: rtl; text-align: center; font-size: 1.9rem; line-height: 1.5; }
+.opt:not(:disabled):hover { border-color: var(--cat); }
+.opt:disabled { cursor: default; }
+.opt.ok { background: var(--ok-bg); border-color: var(--emerald); }
+.opt.ok .k { background: var(--emerald); color: #fff; }
+.opt.bad { background: var(--bad-bg); border-color: var(--coral); }
+.opt.bad .k { background: var(--coral); color: #fff; }
+.opt.dim { opacity: .6; }
+
+.fb { border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.fb.ok { background: var(--ok-bg); border: 2px solid var(--emerald); }
+.fb.bad { background: var(--bad-bg); border: 2px solid var(--coral); }
+.fb h3 { margin: 0; font-size: 1.05rem; }
+.fb.ok h3 { color: var(--emerald); }
+.fb.bad h3 { color: var(--coral); }
+.fb p { margin: 0; }
+.diff { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.diff li { display: grid; grid-template-columns: minmax(0, 7.5rem) 1fr; gap: 10px; align-items: center; background: var(--surface); border-radius: 12px; padding: 6px 12px; }
+.diff li .ar { font-size: 1.5rem; text-align: center; color: var(--purple); }
+.diff li.is-ans { outline: 2px solid var(--emerald); }
+.next { align-self: stretch; border: 0; border-radius: 16px; background: var(--cat); color: #fff; font-weight: 700; font-size: 1.05rem; padding: 14px; min-height: 52px; box-shadow: 0 5px 0 rgba(0,0,0,.2); }
+.next:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+
+/* results */
+.res { align-items: center; text-align: center; }
+.ring { width: 190px; height: 190px; position: relative; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .trk { stroke: var(--surface-2); }
+.ring .val { stroke: var(--cat); transition: stroke-dashoffset .8s ease; }
+.ring .c { position: absolute; inset: 0; display: grid; place-content: center; }
+.ring .c b { font-family: var(--font-en); font-size: 2.6rem; line-height: 1; }
+.ring .c span { font-size: .9rem; color: var(--ink-soft); font-family: var(--font-en); }
+.res .msg { margin: 0; font-size: 1.15rem; font-weight: 700; text-wrap: balance; }
+.res .msg-ar { font-size: 1.8rem; color: var(--emerald); margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+.stat { border-radius: 16px; padding: 10px 6px; background: var(--surface-2); }
+.stat b { display: block; font-family: var(--font-en); font-size: 1.6rem; line-height: 1.2; }
+.stat small { font-size: .85rem; color: var(--ink-soft); }
+.stat.ok b { color: var(--emerald); }
+.stat.bad b { color: var(--coral); }
+.btns { display: grid; gap: 10px; width: 100%; }
+.btn { border: 2px solid var(--line); background: var(--surface); border-radius: 16px; padding: 13px; font-weight: 700; min-height: 52px; }
+.btn.main { background: var(--cat); border-color: var(--cat); color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.2); }
+.foot { text-align: center; color: var(--ink-soft); font-size: .85rem; padding-top: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+"use strict";
+/* ---------- QUIZ DATA ---------- */
+var VOCAB = [
+  ["كِتَابٌ", "പുസ്തകം"], ["مَاءٌ", "വെള്ളം"], ["بَيْتٌ", "വീട്"], ["شَمْسٌ", "സൂര്യൻ"],
+  ["قَمَرٌ", "ചന്ദ്രൻ"], ["مَسْجِدٌ", "പള്ളി"], ["طَعَامٌ", "ഭക്ഷണം"], ["صَدِيقٌ", "സുഹൃത്ത്"],
+  ["مَدْرَسَةٌ", "സ്കൂൾ"], ["قَلَمٌ", "പേന"], ["بَابٌ", "വാതിൽ"], ["شَجَرَةٌ", "മരം"],
+  ["سَمَاءٌ", "ആകാശം"], ["أُمٌّ", "അമ്മ"], ["أَبٌ", "അച്ഛൻ"], ["طَالِبٌ", "വിദ്യാർത്ഥി"],
+  ["مُعَلِّمٌ", "അധ്യാപകൻ"], ["يَدٌ", "കൈ"], ["عَيْنٌ", "കണ്ണ്"], ["لَيْلٌ", "രാത്രി"]
+];
+
+var GRAMMAR = [
+  { q: "الْكِتَابُ എന്ന പദത്തിലെ “ال” (അൽ) എന്തിനാണ് ഉപയോഗിക്കുന്നത്?", ar: "الْكِتَابُ", arSmall: false,
+    opts: ["പദത്തെ നിശ്ചിതമാക്കാൻ (ആ ...)", "ബഹുവചനമാക്കാൻ", "ചോദ്യം ചോദിക്കാൻ", "ഭൂതകാലമാക്കാൻ"], a: 0, optAr: false,
+    exp: "പദത്തിന്റെ മുൻപിൽ “ال” ചേർത്താൽ അത് നിശ്ചിതമാകും (ഇംഗ്ലീഷിലെ ‘the’ പോലെ). كِتَابٌ = ഒരു പുസ്തകം, الْكِتَابُ = ആ പുസ്തകം." },
+  { q: "هُوَ എന്നതിന്റെ അർത്ഥം എന്താണ്?", ar: "هُوَ", opts: ["ഞാൻ", "നീ", "അവൻ", "അവൾ"], a: 2, optAr: false,
+    exp: "هُوَ = അവൻ (പുല്ലിംഗം). അവൾ എന്ന് പറയാൻ هِيَ എന്ന് ഉപയോഗിക്കും." },
+  { q: "أَنَا എന്നതിന്റെ അർത്ഥം എന്താണ്?", ar: "أَنَا", opts: ["ഞങ്ങൾ", "ഞാൻ", "അവർ", "നീ"], a: 1, optAr: false,
+    exp: "أَنَا = ഞാൻ. ഇത് ആദ്യത്തെ വ്യക്തിയെ (ഉത്തമപുരുഷൻ) സൂചിപ്പിക്കുന്നു. ഞങ്ങൾ = نَحْنُ." },
+  { q: "ഇവയിൽ ഏത് പദമാണ് സ്ത്രീലിംഗം?", ar: "", opts: ["طَالِبٌ", "طَالِبَةٌ", "مُعَلِّمٌ", "كِتَابٌ"], a: 1, optAr: true,
+    exp: "പല സ്ത്രീലിംഗ പദങ്ങളും ـَة (തായ് മർബൂത്വ) കൊണ്ട് അവസാനിക്കും. طَالِبَةٌ = വിദ്യാർത്ഥിനി, طَالِبٌ = വിദ്യാർത്ഥി." },
+  { q: "كَتَبَ (അവൻ എഴുതി) ഏത് വിഭാഗത്തിൽപ്പെടുന്നു?", ar: "كَتَبَ", opts: ["നാമം (ഇസ്മ്)", "ക്രിയ (ഫിഅ്ൽ)", "അവ്യയം (ഹർഫ്)", "സർവ്വനാമം"], a: 1, optAr: false,
+    exp: "അറബിയിൽ പദങ്ങൾ മൂന്ന് വിഭാഗം: ഇസ്മ് (നാമം), ഫിഅ്ൽ (ക്രിയ), ഹർഫ് (അവ്യയം). كَتَبَ ഒരു പ്രവൃത്തിയെ കാണിക്കുന്നതിനാൽ ക്രിയയാണ്." },
+  { q: "ശൂന്യസ്ഥലത്ത് ചേരുന്ന പദം ഏത്? (ഇത് ഒരു സ്കൂളാണ്)", ar: "_____ مَدْرَسَةٌ", arSmall: true, opts: ["هَذَا", "هَذِهِ", "هُوَ", "أَنَا"], a: 1, optAr: true,
+    exp: "هَذَا = ഇത് (പുല്ലിംഗം), هَذِهِ = ഇത് (സ്ത്രീലിംഗം). مَدْرَسَةٌ സ്ത്രീലിംഗമായതിനാൽ هَذِهِ مَدْرَسَةٌ എന്ന് പറയും." },
+  { q: "كِتَابَانِ എന്നതിന്റെ അർത്ഥം എന്താണ്?", ar: "كِتَابَانِ", opts: ["ഒരു പുസ്തകം", "രണ്ട് പുസ്തകങ്ങൾ", "ഒരുപാട് പുസ്തകങ്ങൾ", "ആ പുസ്തകം"], a: 1, optAr: false,
+    exp: "അറബിയിൽ ഏകവചനം, ദ്വിവചനം, ബഹുവചനം എന്നിങ്ങനെ മൂന്നുണ്ട്. പദത്തിന്റെ അവസാനം ـَانِ ചേർത്താൽ ദ്വിവചനമാകും (രണ്ട്)." },
+  { q: "كِتَابٌ (പുസ്തകം) എന്നതിന്റെ ബഹുവചനം ഏത്?", ar: "", opts: ["كُتُبٌ", "كِتَابَانِ", "كَاتِبٌ", "مَكْتَبٌ"], a: 0, optAr: true,
+    exp: "كُتُبٌ = പുസ്തകങ്ങൾ. പല അറബി പദങ്ങളുടെയും ബഹുവചനം ക്രമരഹിതമാണ്, അത് പഠിച്ചുവെക്കണം. كَاتِبٌ = എഴുത്തുകാരൻ, مَكْتَبٌ = ഓഫീസ്." },
+  { q: "أَنْتَ എന്നതിന്റെ അർത്ഥം എന്താണ്?", ar: "أَنْتَ", opts: ["നീ (പുരുഷൻ)", "നീ (സ്ത്രീ)", "ഞാൻ", "അവൻ"], a: 0, optAr: false,
+    exp: "أَنْتَ = നീ (പുരുഷനോട്), أَنْتِ = നീ (സ്ത്രീയോട്). അവസാനത്തെ ഹർക്കത്ത് (ـَ / ـِ) മാത്രമാണ് വ്യത്യാസം." },
+  { q: "فِي الْبَيْتِ എന്നതിന്റെ അർത്ഥം എന്താണ്?", ar: "فِي الْبَيْتِ", opts: ["വീട്ടിൽ", "വീട്ടിൽ നിന്ന്", "വീട്ടിലേക്ക്", "വീടിന്റെ മുകളിൽ"], a: 0, optAr: false,
+    exp: "فِي = ...ൽ (ഉള്ളിൽ). مِنَ الْبَيْتِ = വീട്ടിൽ നിന്ന്, إِلَى الْبَيْتِ = വീട്ടിലേക്ക്, عَلَى الْبَيْتِ = വീടിന്റെ മുകളിൽ." }
+];
+
+/* each puzzle: q = Malayalam prompt, opts = four similar Arabic words, a = answer index, diff = [arabic, malayalam] rows */
+var MYSTERY = [
+  { q: "പതാക (അടയാളം) എന്നർത്ഥമുള്ള പദം ഏത്?", opts: ["عِلْمٌ", "عَلَمٌ", "عَالَمٌ", "عَمَلٌ"], a: 1,
+    diff: [["عِلْمٌ", "അറിവ് (ഇൽമ്)"], ["عَلَمٌ", "പതാക, അടയാളം (അലം)"], ["عَالَمٌ", "ലോകം"], ["عَمَلٌ", "പ്രവൃത്തി, ജോലി"]],
+    tip: "അക്ഷരങ്ങൾ ഏതാണ്ട് ഒരുപോലെയാണ്. ഹർക്കത്തും നീളമുള്ള സ്വരവും മാറിയാൽ അർത്ഥം മാറും." },
+  { q: "ഹൃദയം എന്നർത്ഥമുള്ള പദം ഏത്?", opts: ["كَلْبٌ", "قَلْبٌ", "قَلَمٌ", "كَلَامٌ"], a: 1,
+    diff: [["كَلْبٌ", "നായ (ك – കാഫ്)"], ["قَلْبٌ", "ഹൃദയം (ق – ഖാഫ്)"], ["قَلَمٌ", "പേന"], ["كَلَامٌ", "സംസാരം"]],
+    tip: "ك (കാഫ്), ق (ഖാഫ്) എന്നിവ കണ്ടാൽ സമാനമാണ്, പക്ഷേ ഉച്ചാരണവും അർത്ഥവും വേറെയാണ്." },
+  { q: "‘അവൻ പോയി’ എന്നർത്ഥമുള്ള പദം ഏത്?", opts: ["ذَهَبٌ", "ذَهَبَ", "ذَاهِبٌ", "مَذْهَبٌ"], a: 1,
+    diff: [["ذَهَبٌ", "സ്വർണ്ണം (നാമം)"], ["ذَهَبَ", "അവൻ പോയി (ക്രിയ)"], ["ذَاهِبٌ", "പോകുന്നവൻ"], ["مَذْهَبٌ", "വിശ്വാസധാര, മദ്ഹബ്"]],
+    tip: "ഒരേ മൂന്ന് അക്ഷരങ്ങൾ (ذ ه ب). അവസാനത്തെ ഹർക്കത്ത് നോക്കുക: ـٌ നാമത്തെയും ـَ ക്രിയയെയും കാണിക്കുന്നു." },
+  { q: "കര (ഭൂമി) എന്നർത്ഥമുള്ള പദം ഏത്?", opts: ["بَحْرٌ", "بَرٌّ", "بِرٌّ", "بُرٌّ"], a: 1,
+    diff: [["بَحْرٌ", "കടൽ"], ["بَرٌّ", "കര"], ["بِرٌّ", "നന്മ, ഭക്തി"], ["بُرٌّ", "ഗോതമ്പ്"]],
+    tip: "ب ر എന്ന ഒരേ അക്ഷരങ്ങൾ. ആദ്യ അക്ഷരത്തിലെ ഹർക്കത്ത് (ـَ, ـِ, ـُ) മൂന്ന് അർത്ഥം തരുന്നു." },
+  { q: "പാൽ എന്നർത്ഥമുള്ള പദം ഏത്?", opts: ["حَبِيبٌ", "حَلِيبٌ", "حَبٌّ", "حِبْرٌ"], a: 1,
+    diff: [["حَبِيبٌ", "പ്രിയപ്പെട്ടവൻ (ب – ബാഅ്)"], ["حَلِيبٌ", "പാൽ (ل – ലാം)"], ["حَبٌّ", "ധാന്യം, വിത്ത്"], ["حِبْرٌ", "മഷി"]],
+    tip: "حَلِيبٌ, حَبِيبٌ എന്നിവയിൽ നടുവിലെ അക്ഷരം മാത്രം വ്യത്യസ്തം (ل / ب)." },
+  { q: "ഏഴ് എന്നർത്ഥമുള്ള പദം ഏത്?", opts: ["سَبْعَةٌ", "تِسْعَةٌ", "سِتَّةٌ", "سَبْعُونَ"], a: 0,
+    diff: [["سَبْعَةٌ", "ഏഴ്"], ["تِسْعَةٌ", "ഒമ്പത്"], ["سِتَّةٌ", "ആറ്"], ["سَبْعُونَ", "എഴുപത്"]],
+    tip: "سَبْعَةٌ (ഏഴ്), سَبْعُونَ (എഴുപത്) എന്നിവ ഒരേ മൂലത്തിൽ നിന്നാണ്. تِسْعَةٌ (ഒമ്പത്) അക്ഷരങ്ങളിൽ ഏഴിനോട് സാമ്യമുണ്ട്." },
+  { q: "വലിയ എന്നർത്ഥമുള്ള പദം ഏത്?", opts: ["كَبِيرٌ", "كَثِيرٌ", "صَغِيرٌ", "قَلِيلٌ"], a: 0,
+    diff: [["كَبِيرٌ", "വലിയ (ب – ബാഅ്)"], ["كَثِيرٌ", "ഒരുപാട്, അധികം (ث – ഥാഅ്)"], ["صَغِيرٌ", "ചെറിയ"], ["قَلِيلٌ", "കുറച്ച്"]],
+    tip: "كَبِيرٌ, كَثِيرٌ എന്നിവ കാഴ്ചയിൽ ഏറെ സമാനമാണ്. നടുവിലെ അക്ഷരത്തിലെ പുള്ളികൾ ശ്രദ്ധിക്കുക." },
+  { q: "പാഠം എന്നർത്ഥമുള്ള പദം ഏത്?", opts: ["دَرْسٌ", "دَرَسَ", "مَدْرَسَةٌ", "مُدَرِّسٌ"], a: 0,
+    diff: [["دَرْسٌ", "പാഠം"], ["دَرَسَ", "അവൻ പഠിച്ചു"], ["مَدْرَسَةٌ", "സ്കൂൾ"], ["مُدَرِّسٌ", "അധ്യാപകൻ"]],
+    tip: "د ر س എന്ന ഒരേ മൂലത്തിൽ നിന്ന് പാഠം, പഠിച്ചു, സ്കൂൾ, അധ്യാപകൻ എന്നീ പദങ്ങൾ ഉണ്ടാകുന്നു." },
+  { q: "പടിഞ്ഞാറ് എന്നർത്ഥമുള്ള പദം ഏത്?", opts: ["شَرْقٌ", "غَرْبٌ", "شَمَالٌ", "جَنُوبٌ"], a: 1,
+    diff: [["شَرْقٌ", "കിഴക്ക്"], ["غَرْبٌ", "പടിഞ്ഞാറ്"], ["شَمَالٌ", "വടക്ക്"], ["جَنُوبٌ", "തെക്ക്"]],
+    tip: "غَرْبٌ (പടിഞ്ഞാറ്), عَرَبٌ (അറബികൾ) എന്നിവ തമ്മിൽ ഒരു പുള്ളി മാത്രം വ്യത്യാസം: غ / ع." },
+  { q: "നിഴൽ എന്നർത്ഥമുള്ള പദം ഏത്?", opts: ["ظِلٌّ", "ضِلْعٌ", "طِفْلٌ", "ظُلْمٌ"], a: 0,
+    diff: [["ظِلٌّ", "നിഴൽ (ظ – ളാഅ്)"], ["ضِلْعٌ", "വാരിയെല്ല് (ض – ദ്വാദ്)"], ["طِفْلٌ", "കുട്ടി (ط – ത്വാഅ്)"], ["ظُلْمٌ", "അനീതി, ക്രൂരത"]],
+    tip: "ظ, ض, ط എന്നിവ കാഴ്ചയിൽ സമാനമായ അക്ഷരങ്ങളാണ്. ظِلٌّ, ظُلْمٌ എന്നിവ ഹർക്കത്ത് കൊണ്ട് മാത്രം വ്യത്യാസപ്പെടുന്നു." }
+];
+
+var CATS = {
+  vocab:   { id: "vocab",   en: "Arabic Vocabulary", ml: "അറബി പദങ്ങൾ", ar: "مُفْرَدَاتٌ", count: 20, color: "turquoise", hint: "ഓരോ അറബി പദത്തിന്റെയും മലയാള അർത്ഥം കണ്ടെത്തുക" },
+  grammar: { id: "grammar", en: "Arabic Grammar",    ml: "അറബി വ്യാകരണം", ar: "قَوَاعِدُ", count: 10, color: "purple", hint: "തുടക്കക്കാർക്കുള്ള ലളിതമായ വ്യാകരണ ചോദ്യങ്ങൾ" },
+  mystery: { id: "mystery", en: "Word Mystery",      ml: "പദ രഹസ്യം", ar: "لُغْزٌ", count: 10, color: "coral", hint: "ഒരുപോലെ തോന്നുന്ന അറബി പദങ്ങളുടെ വ്യത്യാസം അറിയുക" }
+};
+
+/* ---------- HELPERS ---------- */
+function el(tag, props, kids) {
+  var n = document.createElement(tag);
+  props = props || {};
+  Object.keys(props).forEach(function (k) {
+    if (k === "class") n.className = props[k];
+    else if (k === "text") n.textContent = props[k];
+    else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), props[k]);
+    else n.setAttribute(k, props[k]);
+  });
+  (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+  return n;
+}
+function shuffle(a) {
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function bestGet(id) { try { var v = localStorage.getItem("bayruha-best-" + id); return v === null ? null : parseInt(v, 10); } catch (e) { return null; } }
+function bestSet(id, n) { try { var o = bestGet(id); if (o === null || n > o) localStorage.setItem("bayruha-best-" + id, String(n)); } catch (e) {} }
+function arNode(text, cls) { return el("span", { class: "ar " + (cls || ""), lang: "ar", dir: "rtl", text: text }); }
+
+/* ---------- BUILD QUESTION LISTS ---------- */
+function buildVocab() {
+  return shuffle(VOCAB).map(function (w) {
+    var others = shuffle(VOCAB.filter(function (x) { return x[1] !== w[1]; })).slice(0, 3).map(function (x) { return x[1]; });
+    var opts = shuffle([w[1]].concat(others));
+    return { kind: "vocab", ar: w[0], q: "ഈ അറബി പദത്തിന്റെ മലയാള അർത്ഥം എന്താണ്?", opts: opts, optAr: false, a: opts.indexOf(w[1]),
+      exp: w[0] + " = " + w[1] };
+  });
+}
+function buildGrammar() {
+  return GRAMMAR.map(function (g) {
+    var order = shuffle(g.opts.map(function (t, i) { return i; }));
+    return { kind: "grammar", ar: g.ar, arSmall: g.arSmall || g.ar.length > 9, q: g.q, opts: order.map(function (i) { return g.opts[i]; }), optAr: g.optAr,
+      a: order.indexOf(g.a), exp: g.exp };
+  });
+}
+function buildMystery() {
+  return shuffle(MYSTERY).map(function (m) {
+    var order = shuffle(m.opts.map(function (t, i) { return i; }));
+    var opts = order.map(function (i) { return m.opts[i]; });
+    return { kind: "mystery", ar: "", q: m.q, opts: opts, optAr: true, a: opts.indexOf(m.opts[m.a]), diff: m.diff, ansWord: m.opts[m.a], tip: m.tip };
+  });
+}
+var BUILDERS = { vocab: buildVocab, grammar: buildGrammar, mystery: buildMystery };
+
+/* ---------- STATE + VIEWS ---------- */
+var app = document.getElementById("app");
+var S = null;
+
+function topBar(showHome) {
+  return el("div", { class: "bar" }, [
+    el("button", { class: "brand", "aria-label": "BAYRUHA ഹോം", onclick: showHome }, [el("b", { text: "BAYRUHA" }), arNode("بَيْرُحَاء")]),
+    el("button", { class: "pill-btn", onclick: showHome }, ["ഹോം"])
+  ]);
+}
+
+function showHome() {
+  S = null;
+  app.innerHTML = "";
+  app.appendChild(topBar(showHome));
+
+  var star = '<svg class="pat" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="st" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M25 5 L30 20 L45 25 L30 30 L25 45 L20 30 L5 25 L20 20 Z" fill="none" stroke="#fff" stroke-width="1.5"/></pattern></defs><rect width="200" height="200" fill="url(#st)"/></svg>';
+  var hero = el("section", { class: "hero" });
+  hero.innerHTML = star;
+  hero.appendChild(el("p", { class: "name-en", text: "BAYRUHA" }));
+  hero.appendChild(arNode("بَيْرُحَاء", "name-ar"));
+  hero.appendChild(el("h1", { text: "അറബി ഭാഷ പഠിക്കാം, രസകരമായി" }));
+  hero.appendChild(el("p", { text: "മലയാളം അറിയുന്നവർക്കായുള്ള അറബി ക്വിസ്. പദങ്ങളും വ്യാകരണവും ക്വിസ് കളിച്ച് പഠിക്കൂ." }));
+  hero.appendChild(el("button", { class: "cta", id: "start", onclick: function () { document.getElementById("cats").scrollIntoView({ behavior: "smooth", block: "start" }); } }, ["ക്വിസ് തുടങ്ങാം"]));
+  hero.appendChild(el("div", { class: "chips" }, [el("span", { text: "40 ചോദ്യങ്ങൾ" }), el("span", { text: "3 വിഭാഗങ്ങൾ" }), el("span", { text: "ഓഫ്‌ലൈനിലും ഉപയോഗിക്കാം" })]));
+  app.appendChild(hero);
+
+  var head = el("h2", { class: "sec", id: "cats" }, ["ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക", el("small", { text: "Choose a quiz category" })]);
+  app.appendChild(head);
+
+  var grid = el("div", { class: "cats" });
+  ["vocab", "grammar", "mystery"].forEach(function (id) {
+    var c = CATS[id];
+    var best = bestGet(id);
+    grid.appendChild(el("button", { class: "cat " + id, onclick: function () { startQuiz(id); } }, [
+      el("span", { class: "t", text: c.en }),
+      arNode(c.ar, "a"),
+      el("span", { class: "m", text: c.ml + " – " + c.hint }),
+      el("span", { class: "meta" }, [el("span", { text: c.count + " ചോദ്യങ്ങൾ" }), el("span", { text: best === null ? "തുടങ്ങാം" : "മികച്ച സ്കോർ " + best + "/" + c.count })])
+    ]));
+  });
+  app.appendChild(grid);
+
+  var tip = el("div", { class: "tip" }, [arNode("اِقْرَأْ وَتَعَلَّمْ"), "വായിക്കൂ, പഠിക്കൂ. ഓരോ ഉത്തരത്തിന് ശേഷവും ശരിയായ ഉത്തരവും വിശദീകരണവും കാണാം."]);
+  app.appendChild(tip);
+  app.appendChild(el("p", { class: "foot", text: "BAYRUHA · بَيْرُحَاء" }));
+  window.scrollTo(0, 0);
+}
+
+function startQuiz(id) {
+  S = { id: id, cat: CATS[id], list: BUILDERS[id](), i: 0, ok: 0, bad: 0, locked: false };
+  renderQ();
+}
+
+function renderQ() {
+  var q = S.list[S.i], total = S.list.length;
+  app.innerHTML = "";
+  app.style.setProperty("--cat", "var(--" + S.cat.color + ")");
+  app.appendChild(topBar(showHome));
+
+  var scoreEl = el("div", { class: "score", "aria-live": "polite" }, [
+    el("span", { class: "s-ok", text: "ശരി " + S.ok }), el("span", { class: "s-bad", text: "തെറ്റ് " + S.bad }), el("span", { class: "s-no", text: "സ്കോർ " + S.ok + "/" + total })
+  ]);
+  var bar = el("i"); bar.style.width = (S.i / total * 100) + "%";
+  app.appendChild(el("div", { class: "qhead" }, [
+    el("div", { class: "qtitle" }, [el("b", { text: S.cat.en }), el("span", { text: "ചോദ്യം " + (S.i + 1) + " / " + total })]),
+    el("div", { class: "progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(total), "aria-valuenow": String(S.i) }, [bar]),
+    scoreEl
+  ]));
+
+  var card = el("section", { class: "card" });
+  card.appendChild(el("p", { class: "prompt-ml", text: q.q }));
+  if (q.ar) card.appendChild(el("p", { class: "ar prompt-ar" + (q.arSmall ? " sm" : ""), lang: "ar", dir: "rtl", text: q.ar }));
+
+  var opts = el("div", { class: "opts", role: "group", "aria-label": "ഉത്തരങ്ങൾ" });
+  var btns = [];
+  q.opts.forEach(function (t, idx) {
+    var b = el("button", { class: "opt" + (q.optAr ? " ar-opt" : ""), onclick: function () { answer(idx); } }, [
+      el("span", { class: "k", text: "ABCD".charAt(idx) }),
+      el("span", { class: "v", text: t, lang: q.optAr ? "ar" : "ml", dir: q.optAr ? "rtl" : "ltr" })
+    ]);
+    btns.push(b); opts.appendChild(b);
+  });
+  card.appendChild(opts);
+  var fbSlot = el("div", { "aria-live": "polite" });
+  card.appendChild(fbSlot);
+  app.appendChild(card);
+  S.btns = btns; S.fbSlot = fbSlot; S.scoreEl = scoreEl; S.barEl = bar; S.locked = false;
+  window.scrollTo(0, 0);
+}
+
+function answer(idx) {
+  if (S.locked) return;
+  S.locked = true;
+  var q = S.list[S.i], right = idx === q.a;
+  if (right) S.ok++; else S.bad++;
+  S.btns.forEach(function (b, i) {
+    b.disabled = true;
+    if (i === q.a) { b.classList.add("ok"); b.querySelector(".k").textContent = "✓"; }
+    else if (i === idx) { b.classList.add("bad"); b.querySelector(".k").textContent = "✗"; }
+    else b.classList.add("dim");
+  });
+  var total = S.list.length;
+  S.scoreEl.innerHTML = "";
+  [["s-ok", "ശരി " + S.ok], ["s-bad", "തെറ്റ് " + S.bad], ["s-no", "സ്കോർ " + S.ok + "/" + total]].forEach(function (p) { S.scoreEl.appendChild(el("span", { class: p[0], text: p[1] })); });
+  S.barEl.style.width = ((S.i + 1) / total * 100) + "%";
+
+  var fb = el("div", { class: "fb " + (right ? "ok" : "bad") });
+  fb.appendChild(el("h3", { text: right ? "ശരിയാണ്! ✓" : "തെറ്റാണ് ✗" }));
+  if (q.kind === "mystery") {
+    if (!right) fb.appendChild(el("p", { text: "ശരിയായ ഉത്തരം: " + q.ansWord }));
+    var ul = el("ul", { class: "diff" });
+    q.diff.forEach(function (d) {
+      ul.appendChild(el("li", { class: d[0] === q.ansWord ? "is-ans" : "" }, [arNode(d[0]), el("span", { text: d[1] })]));
+    });
+    fb.appendChild(ul);
+    fb.appendChild(el("p", { text: q.tip }));
+  } else {
+    if (!right) fb.appendChild(el("p", { text: "ശരിയായ ഉത്തരം: " + q.opts[q.a] }));
+    fb.appendChild(el("p", { text: q.exp }));
+  }
+  var last = S.i === total - 1;
+  fb.appendChild(el("button", { class: "next", id: "next", onclick: function () { if (last) showResults(); else { S.i++; renderQ(); } } }, [last ? "ഫലം കാണുക" : "അടുത്ത ചോദ്യം"]));
+  S.fbSlot.appendChild(fb);
+  fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function showResults() {
+  var total = S.list.length, pct = Math.round(S.ok / total * 100);
+  bestSet(S.id, S.ok);
+  var msg, msgAr;
+  if (pct >= 90) { msg = "അതിഗംഭീരം! നിങ്ങൾ മികച്ചൊരു പഠിതാവാണ്."; msgAr = "مُمْتَازٌ"; }
+  else if (pct >= 70) { msg = "വളരെ നന്നായി! ഇനിയും മുന്നേറാം."; msgAr = "جَيِّدٌ جِدًّا"; }
+  else if (pct >= 50) { msg = "നല്ല ശ്രമം! കുറച്ചുകൂടി പരിശീലിക്കാം."; msgAr = "جَيِّدٌ"; }
+  else { msg = "സാരമില്ല, വീണ്ടും ശ്രമിക്കാം. പരിശീലനം കൊണ്ട് മെച്ചപ്പെടും."; msgAr = "لَا بَأْسَ"; }
+
+  app.innerHTML = "";
+  app.style.setProperty("--cat", "var(--" + S.cat.color + ")");
+  app.appendChild(topBar(showHome));
+
+  var R = 80, C = 2 * Math.PI * R;
+  var ring = el("div", { class: "ring", role: "img", "aria-label": "സ്കോർ " + S.ok + " / " + total });
+  ring.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="' + R + '" fill="none" stroke-width="18"/><circle class="val" cx="100" cy="100" r="' + R + '" fill="none" stroke-width="18" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg>';
+  ring.appendChild(el("div", { class: "c" }, [el("b", { text: S.ok + "/" + total }), el("span", { text: pct + "%" })]));
+
+  var card = el("section", { class: "card res" }, [
+    el("b", { text: S.cat.en + " – ഫലം" }),
+    ring,
+    arNode(msgAr, "msg-ar"),
+    el("p", { class: "msg", text: msg }),
+    el("div", { class: "stats" }, [
+      el("div", { class: "stat" }, [el("b", { text: S.ok + "/" + total }), el("small", { text: "സ്കോർ" })]),
+      el("div", { class: "stat ok" }, [el("b", { text: String(S.ok) }), el("small", { text: "ശരി ഉത്തരങ്ങൾ" })]),
+      el("div", { class: "stat bad" }, [el("b", { text: String(S.bad) }), el("small", { text: "തെറ്റ് ഉത്തരങ്ങൾ" })])
+    ]),
+    el("div", { class: "btns" }, [
+      el("button", { class: "btn main", id: "restart", onclick: function () { startQuiz(S.id); } }, ["ക്വിസ് വീണ്ടും തുടങ്ങുക"]),
+      el("button", { class: "btn", id: "other", onclick: showHome }, ["മറ്റൊരു വിഭാഗം തിരഞ്ഞെടുക്കുക"])
+    ])
+  ]);
+  app.appendChild(card);
+  window.scrollTo(0, 0);
+  var v = ring.querySelector(".val");
+  setTimeout(function () { v.style.strokeDashoffset = String(C * (1 - S.ok / total)); }, 60);
+}
+
+showHome();
+</script>
+</body>
+</html>
